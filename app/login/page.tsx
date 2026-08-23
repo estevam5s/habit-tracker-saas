@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle, Sparkles } from 'lucide-react';
 import { anime, easeOutExpo, animeStagger, cubicBezier } from '@/components/landing/anime';
+import { loadTurnstile, ensureHuman, TURNSTILE_SITE_KEY } from "@/lib/turnstile-client";
 
 const MOCK_EMAIL = 'usuario@usuario.com';
 const MOCK_PASSWORD = 'usuario123';
@@ -16,6 +17,8 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+
+  useEffect(() => { loadTurnstile(); }, []);
   useEffect(() => {
     anime('.login-element', {
       opacity: [0, 1],
@@ -33,7 +36,10 @@ export default function LoginPage() {
     });
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    if (typeof (e as any)?.preventDefault === "function") (e as any).preventDefault();
+    const __h = await ensureHuman(); if (!__h.ok) { try { (setError as any)(__h.reason || "Verificação anti-robô falhou."); } catch {} return; }
+
     e.preventDefault();
     setError('');
     setLoading(true);
@@ -160,6 +166,9 @@ export default function LoginPage() {
               </div>
             )}
 
+            {TURNSTILE_SITE_KEY && (
+              <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="auto" data-language="pt-br" data-size="flexible" />
+            )}
             <button type="submit" disabled={loading}
               className="group w-full inline-flex items-center justify-center gap-2 py-3 rounded-full text-[14px] font-medium text-black transition-transform hover:scale-[1.02] disabled:opacity-50"
               style={{ background: 'linear-gradient(180deg, #ffffff, #e5e5e5)', boxShadow: '0 1px 0 rgba(255,255,255,0.4) inset' }}

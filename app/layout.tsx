@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 
+import ChatwootLoader from "./ChatwootLoader";
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 const siteUrl = 'https://rhythm.app';
@@ -104,7 +105,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>{children}        <ChatwootLoader />
+      </body>
     </html>
   );
 }
